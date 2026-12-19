@@ -129,6 +129,10 @@ export const Backup = () => {
 
     const handleProviderSaved = () => {
         setProviderDialogOpen(false);
+        if (editProvider) {
+            setBackupsByProvider(prev => ({ ...prev, [editProvider.id]: undefined }));
+            if (expandedProviderId === editProvider.id) fetchBackups(editProvider.id);
+        }
         loadData();
     };
 
@@ -174,6 +178,7 @@ export const Backup = () => {
     const getProviderIcon = (type) => {
         switch (type) {
             case "smb": return mdiLanConnect;
+            case "s3":
             case "webdav": return mdiCloud;
             default: return mdiHarddisk;
         }
