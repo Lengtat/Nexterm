@@ -37,6 +37,8 @@ module.exports = db.define("backup_providers", {
     passwordAuthTag: { type: Sequelize.STRING, allowNull: true },
     share: { type: Sequelize.STRING, allowNull: true },
     domain: { type: Sequelize.STRING, allowNull: true },
+    region: { type: Sequelize.STRING, allowNull: true },
+    bucket: { type: Sequelize.STRING, allowNull: true },
 }, {
     freezeTableName: true,
     createdAt: false,

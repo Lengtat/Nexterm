@@ -1598,7 +1598,8 @@
       "providerTypes": {
         "local": "Local",
         "smb": "SMB Share",
-        "webdav": "WebDAV"
+        "webdav": "WebDAV",
+        "s3": "S3"
       },
       "localPath": "Backup Path",
       "localPathPlaceholder": "/path/to/backups",
@@ -1620,6 +1621,17 @@
       "webdavUsernamePlaceholder": "user",
       "webdavPassword": "Password",
       "webdavPasswordPlaceholder": "password",
+      "s3NamePlaceholder": "Defaults to the bucket name",
+      "s3Endpoint": "Endpoint",
+      "s3EndpointPlaceholder": "s3.example.com (HTTPS by default)",
+      "s3Region": "Region (optional)",
+      "s3RegionPlaceholder": "auto (detected for AWS)",
+      "s3Bucket": "Bucket",
+      "s3BucketPlaceholder": "nexterm-backups",
+      "s3Prefix": "Path prefix (optional)",
+      "s3PrefixPlaceholder": "backups/nexterm",
+      "s3AccessKey": "Access key ID",
+      "s3SecretKey": "Secret access key",
       "passwordUnchanged": "Leave empty to keep current",
       "schedule": {
         "title": "Automatic Backup",

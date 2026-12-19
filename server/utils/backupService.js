@@ -98,8 +98,8 @@ module.exports.createBackup = async (providerId) => {
     });
 
     const buffer = fs.readFileSync(tempPath);
-    await provider.upload(buffer, backupName);
     fs.unlinkSync(tempPath);
+    await provider.upload(buffer, backupName);
 
     await module.exports.enforceRetention(providerId);
 

@@ -147,8 +147,8 @@ app.post("/providers/:providerId/backups/:backupName/restore", route({
     summary: "Restore backup",
 }), async (req, res) => {
     try {
-        res.json({ message: "Restore initiated, server will restart" });
         await restoreBackup(req.params.providerId, req.params.backupName);
+        res.json({ message: "Restore initiated, server will restart" });
     } catch (error) {
         res.status(500).json({ code: 500, message: error.message });
     }

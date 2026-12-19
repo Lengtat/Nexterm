@@ -13,6 +13,8 @@ const sanitizeProviderForClient = (provider) => ({
     username: provider.username,
     share: provider.share,
     domain: provider.domain,
+    region: provider.region,
+    bucket: provider.bucket,
     hasPassword: !!provider.password,
 });
 
@@ -65,6 +67,8 @@ module.exports.addProvider = async (data) => {
         password: data.password,
         share: data.share,
         domain: data.domain,
+        region: data.region,
+        bucket: data.bucket,
     };
 
     await backupService.testProvider(newProvider);
@@ -86,13 +90,18 @@ module.exports.updateProvider = async (providerId, data) => {
     if (data.password) updates.password = data.password;
     if (data.share !== undefined) updates.share = data.share;
     if (data.domain !== undefined) updates.domain = data.domain;
+    if (data.region !== undefined) updates.region = data.region;
+    if (data.bucket !== undefined) updates.bucket = data.bucket;
+    if (data.type && data.type !== provider.type && !data.password) {
+        updates.password = null;
+        updates.passwordIV = null;
+        updates.passwordAuthTag = null;
+    }
 
-    const testProvider = { ...provider.dataValues, ...updates };
-    await backupService.testProvider(testProvider);
-    
-    await BackupProvider.update(updates, { where: { id: providerId } });
-    const updated = await BackupProvider.findByPk(providerId, { raw: false });
-    return sanitizeProviderForClient(updated);
+    provider.set(updates);
+    await backupService.testProvider(provider.dataValues);
+    await provider.save();
+    return sanitizeProviderForClient(provider);
 };
 
 module.exports.deleteProvider = async (providerId) => {

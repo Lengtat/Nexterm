@@ -20,33 +20,46 @@ export const ProviderDialog = ({ open, onClose, provider, onSaved }) => {
     const [password, setPassword] = useState("");
     const [share, setShare] = useState("");
     const [domain, setDomain] = useState("");
+    const [region, setRegion] = useState("");
+    const [bucket, setBucket] = useState("");
     const [saving, setSaving] = useState(false);
 
+    const providerName = type === "s3" ? name.trim() || bucket.trim() : name;
+    const hasPassword = provider?.type === type && provider.hasPassword;
     const typeOptions = [
         { value: "local", label: t("settings.backup.providerTypes.local"), icon: mdiHarddisk },
         { value: "smb", label: t("settings.backup.providerTypes.smb"), icon: mdiLanConnect },
         { value: "webdav", label: t("settings.backup.providerTypes.webdav"), icon: mdiCloud },
+        { value: "s3", label: t("settings.backup.providerTypes.s3"), icon: mdiCloud },
     ];
 
     useEffect(() => {
         if (open) {
-            setType(provider?.type || "local");
-            setName(provider?.name || "");
-            setPath(provider?.path || "");
-            setUrl(provider?.url || "");
-            setFolder(provider?.folder || "");
-            setUsername(provider?.username || "");
+            const config = provider || {};
+            setType(config.type || "local");
+            setName(config.name || "");
+            setPath(config.path || "");
+            setUrl(config.url || "");
+            setFolder(config.folder || "");
+            setUsername(config.username || "");
             setPassword("");
-            setShare(provider?.share || "");
-            setDomain(provider?.domain || "");
+            setShare(config.share || "");
+            setDomain(config.domain || "");
+            setRegion(config.region || "");
+            setBucket(config.bucket || "");
         }
     }, [open, provider]);
 
+    const handleTypeChange = (value) => {
+        if (value !== type) setPassword("");
+        setType(value);
+    };
+
     const handleSubmit = async () => {
-        if (!name) return sendToast(t("common.error"), t("settings.backup.errors.nameRequired"));
+        if (!providerName) return sendToast(t("common.error"), t("settings.backup.errors.nameRequired"));
         setSaving(true);
         try {
-            const data = { name, type, path, url, folder, username, share, domain };
+            const data = { name: providerName, type, path, url, folder, username, share, domain, region, bucket };
             if (password) data.password = password;
             
             provider
@@ -68,11 +81,11 @@ export const ProviderDialog = ({ open, onClose, provider, onSaved }) => {
                 <div className="dialog-content">
                     <div className="form-group">
                         <label>{t("settings.backup.providerName")}</label>
-                        <IconInput icon={mdiFormTextbox} value={name} setValue={setName} placeholder={t("settings.backup.providerNamePlaceholder")} />
+                        <IconInput icon={mdiFormTextbox} value={name} setValue={setName} placeholder={type === "s3" ? bucket.trim() || t("settings.backup.s3NamePlaceholder") : t("settings.backup.providerNamePlaceholder")} />
                     </div>
                     <div className="form-group">
                         <label>{t("settings.backup.providerType")}</label>
-                        <SelectBox options={typeOptions} selected={type} setSelected={setType} />
+                        <SelectBox options={typeOptions} selected={type} setSelected={handleTypeChange} />
                     </div>
                     {type === "local" && (
                         <div className="form-group">
@@ -96,7 +109,7 @@ export const ProviderDialog = ({ open, onClose, provider, onSaved }) => {
                             </div>
                             <div className="form-group">
                                 <label>{t("settings.backup.smbPassword")}</label>
-                                <IconInput type="password" icon={mdiLock} value={password} setValue={setPassword} placeholder={provider?.hasPassword ? t("settings.backup.passwordUnchanged") : t("settings.backup.smbPasswordPlaceholder")} />
+                                <IconInput type="password" icon={mdiLock} value={password} setValue={setPassword} placeholder={hasPassword ? t("settings.backup.passwordUnchanged") : t("settings.backup.smbPasswordPlaceholder")} />
                             </div>
                             <div className="form-group">
                                 <label>{t("settings.backup.smbDomain")}</label>
@@ -120,14 +133,42 @@ export const ProviderDialog = ({ open, onClose, provider, onSaved }) => {
                             </div>
                             <div className="form-group">
                                 <label>{t("settings.backup.webdavPassword")}</label>
-                                <IconInput type="password" icon={mdiLock} value={password} setValue={setPassword} placeholder={provider?.hasPassword ? t("settings.backup.passwordUnchanged") : t("settings.backup.webdavPasswordPlaceholder")} />
+                                <IconInput type="password" icon={mdiLock} value={password} setValue={setPassword} placeholder={hasPassword ? t("settings.backup.passwordUnchanged") : t("settings.backup.webdavPasswordPlaceholder")} />
+                            </div>
+                        </>
+                    )}
+                    {type === "s3" && (
+                        <>
+                            <div className="form-group">
+                                <label>{t("settings.backup.s3Endpoint")}</label>
+                                <IconInput icon={mdiWeb} value={url} setValue={setUrl} placeholder={t("settings.backup.s3EndpointPlaceholder")} />
+                            </div>
+                            <div className="form-group">
+                                <label>{t("settings.backup.s3Bucket")}</label>
+                                <IconInput icon={mdiCloud} value={bucket} setValue={setBucket} placeholder={t("settings.backup.s3BucketPlaceholder")} />
+                            </div>
+                            <div className="form-group">
+                                <label>{t("settings.backup.s3AccessKey")}</label>
+                                <IconInput icon={mdiAccount} value={username} setValue={setUsername} placeholder={t("settings.backup.s3AccessKey")} />
+                            </div>
+                            <div className="form-group">
+                                <label>{t("settings.backup.s3SecretKey")}</label>
+                                <IconInput type="password" icon={mdiLock} value={password} setValue={setPassword} placeholder={hasPassword ? t("settings.backup.passwordUnchanged") : t("settings.backup.s3SecretKey")} />
+                            </div>
+                            <div className="form-group">
+                                <label>{t("settings.backup.s3Region")}</label>
+                                <IconInput icon={mdiWeb} value={region} setValue={setRegion} placeholder={t("settings.backup.s3RegionPlaceholder")} />
+                            </div>
+                            <div className="form-group">
+                                <label>{t("settings.backup.s3Prefix")}</label>
+                                <IconInput icon={mdiFolderOpen} value={folder} setValue={setFolder} placeholder={t("settings.backup.s3PrefixPlaceholder")} />
                             </div>
                         </>
                     )}
                 </div>
                 <div className="dialog-actions">
                     <Button text={t("common.actions.cancel")} onClick={onClose} type="secondary" />
-                    <Button text={t("common.actions.save")} onClick={handleSubmit} type="primary" disabled={saving || !name} />
+                    <Button text={t("common.actions.save")} onClick={handleSubmit} type="primary" disabled={saving || !providerName} />
                 </div>
             </div>
         </DialogProvider>
